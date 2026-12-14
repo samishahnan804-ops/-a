@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>𝓐𝓾𝓻𝓸𝓻𝓪</title>
+  <style>
+    :root {
+      --bg-gradient: radial-gradient(circle at top left, #1e1b4b, #090d16 65%);
+      --sidebar-bg: rgba(11, 15, 29, 0.94);
+      --card-bg: rgba(255, 255, 255, 0.05);
+      --card-border: rgba(255, 255, 255, 0.12);
+      --input-bg: rgba(10, 15, 28, 0.82);
+      --accent: #8b5cf6;
+      --accent-hover: #7c3aed;
+      --accent-glow: rgba(139, 92, 246, 0.4);
+      --title-gradient: linear-gradient(135deg, #e0e7ff 0%, #c084fc 50%, #38bdf8 100%);
+      --user-bubble: rgba(139, 92, 246, 0.22);
+      --ai-bubble: rgba(255, 255, 255, 0.04);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    body.emerald-theme {
+      --bg-gradient: radial-gradient(circle at top left, #064e3b, #061314 65%);
+      --sidebar-bg: rgba(6, 20, 22, 0.95);
+      --card-bg: rgba(255, 255, 255, 0.05);
+      --card-border: rgba(52, 211, 153, 0.2);
+      --input-bg: rgba(6, 22, 24, 0.85);
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --accent-glow: rgba(16, 185, 129, 0.4);
+      --title-gradient: linear-gradient(135deg, #ecfdf5 0%, #34d399 50%, #22d3ee 100%);
+      --user-bubble: rgba(16, 185, 129, 0.22);
+      --ai-bubble: rgba(255, 255, 255, 0.04);
+    }
+
+    body.sunset-theme {
+      --bg-gradient: radial-gradient(circle at top left, #4c0519, #120713 65%);
+      --sidebar-bg: rgba(22, 8, 22, 0.95);
+      --card-bg: rgba(255, 255, 255, 0.05);
+      --card-border: rgba(251, 113, 133, 0.22);
+      --input-bg: rgba(24, 9, 24, 0.85);
+      --accent: #f43f5e;
+      --accent-hover: #e11d48;
+      --accent-glow: rgba(244, 63, 94, 0.4);
+      --title-gradient: linear-gradient(135deg, #ffe4e6 0%, #fb7185 50%, #fbbf24 100%);
+      --user-bubble: rgba(244, 63, 94, 0.22);
+      --ai-bubble: rgba(255, 255, 255, 0.04);
+    }
+
+    body.ocean-theme {
+      --bg-gradient: radial-gradient(circle at top left, #0c4a6e, #050c18 65%);
+      --sidebar-bg: rgba(6, 16, 30, 0.95);
+      --card-bg: rgba(255, 255, 255, 0.05);
+      --card-border: rgba(56, 189, 248, 0.22);
+      --input-bg: rgba(7, 18, 34, 0.85);
+      --accent: #0ea5e9;
+      --accent-hover: #0284c7;
+      --accent-glow: rgba(14, 165, 233, 0.4);
+      --title-gradient: linear-gradient(135deg, #e0f2fe 0%, #38bdf8 50%, #818cf8 100%);
+      --user-bubble: rgba(14, 165, 233, 0.22);
+      --ai-bubble: rgba(255, 255, 255, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      margin: 0;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      display: flex;
+      transition: background 0.4s ease;
+      overflow-x: hidden;
+    }
+
+    /* Sidebar History */
+    .sidebar {
+      width: 275px;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--card-border);
+      backdrop-filter: blur(18px);
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      transition: transform 0.3s ease;
+      z-index: 30;
+      flex-shrink: 0;
+    }
+
+    .sidebar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .new-chat-btn {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      box-shadow: 0 4px 14px var(--accent-glow);
+      transition: background 0.2s ease;
+    }
+
+    .new-chat-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .close-sidebar-btn {
+      display: none;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+      color: var(--text-main);
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .history-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .history-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .history-item:hover {
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-main);
+    }
+
+    .history-item.active {
+      background: var(--user-bubble);
+      border-color: var(--card-border);
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .history-item-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    .del-chat-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.9rem;
+      padding: 2px 5px;
+      border-radius: 6px;
+    }
+
+    .del-chat-btn:hover {
+      color: #f87171;
+      background: rgba(248, 113, 113, 0.12);
+    }
+
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 20;
+    }
+
+    .overlay.show {
+      display: block;
+    }
+
+    /* Main Area */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 16px 24px;
+      min-width: 0;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .menu-btn {
+      padding: 8px 13px;
+      border-radius: 11px;
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+      color: var(--text-main);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+    }
+
+    .voice-toggle-btn {
+      padding: 8px 13px;
+      border-radius: 11px;
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+      color: var(--text-main);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+    }
+
+    .voice-toggle-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: 2.35rem;
+      margin: 0 0 4px 0;
+      letter-spacing: 0.04em;
+      background: var(--title-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .theme-switcher {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      background: var(--card-bg);
+      padding: 6px;
+      border-radius: 16px;
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(12px);
+    }
+
+    .theme-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .theme-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Chat Box */
+    .chat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      min-height: 250px;
+      max-height: 440px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .empty-state {
+      margin: auto;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .msg {
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--card-border);
+      line-height: 1.55;
+      font-size: 0.95rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .msg.user {
+      background: var(--user-bubble);
+      align-self: flex-end;
+      max-width: 86%;
+    }
+
+    .msg.ai {
+      background: var(--ai-bubble);
+      align-self: flex-start;
+      max-width: 94%;
+    }
+
+    .msg-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .speak-btn {
+      background: transparent;
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      border-radius: 8px;
+      padding: 2px 8px;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+
+    .speak-btn:hover {
+      color: var(--text-main);
+      border-color: var(--accent);
+    }
+
+    /* Input Box */
+    .input-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 14px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 78px;
+      resize: vertical;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      padding: 12px;
+      font-size: 1rem;
+      font-family: inherit;
+      background: var(--input-bg);
+      color: var(--text-main);
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .controls-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .mic-btn {
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      background: var(--input-bg);
+      color: var(--text-main);
+      font-size: 1.05rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mic-btn.listening {
+      background: #ef4444;
+      border-color: #ef4444;
+      color: #fff;
+      box-shadow: 0 0 15px rgba(239, 68, 68, 0.6);
+    }
+
+    .ask-btn {
+      flex: 1;
+      border-radius: 12px;
+      border: none;
+      padding: 12px 18px;
+      font-size: 1rem;
+      font-weight: 700;
+      background: var(--accent);
+      color: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 6px 20px var(--accent-glow);
+      transition: background 0.2s ease;
+    }
+
+    .ask-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .ask-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 14px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .footer span {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    @media (max-width: 820px) {
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .close-sidebar-btn {
+        display: inline-block;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="overlay" class="overlay" onclick="toggleSidebar(false)"></div>
+
+  <aside id="sidebar" class="sidebar">
+    <div class="sidebar-top">
+      <button class="new-chat-btn" type="button" onclick="createNewChat()">+ New Chat</button>
+      <button class="close-sidebar-btn" type="button" onclick="toggleSidebar(false)">✕</button>
+    </div>
+    <div class="history-title">Chat History</div>
+    <div id="historyList" class="history-list"></div>
+  </aside>
+
+  <main class="main">
+    <div class="container">
+      <div class="top-bar">
+        <button class="menu-btn" type="button" onclick="toggleSidebar(true)">☰ History</button>
+        <button id="autoVoiceBtn" class="voice-toggle-btn" type="button" onclick="toggleAutoSpeak()">🔇 Auto Voice: Off</button>
+      </div>
+
+      <div class="header">
+        <h1>𝓐𝓾𝓻𝓸𝓻𝓪</h1>
+        <div class="subtitle">Smart AI Assistant with History & Voice</div>
+
+        <div class="theme-switcher">
+          <button id="violetBtn" class="theme-btn active" type="button" onclick="setTheme('violet')">
+            <span class="dot" style="background: #8b5cf6;"></span> Cosmic Violet
+          </button>
+          <button id="emeraldBtn" class="theme-btn" type="button" onclick="setTheme('emerald')">
+            <span class="dot" style="background: #10b981;"></span> Emerald Aurora
+          </button>
+          <button id="sunsetBtn" class="theme-btn" type="button" onclick="setTheme('sunset')">
+            <span class="dot" style="background: #f43f5e;"></span> Rose Sunset
+          </button>
+          <button id="oceanBtn" class="theme-btn" type="button" onclick="setTheme('ocean')">
+            <span class="dot" style="background: #0ea5e9;"></span> Midnight Ocean
+          </button>
+        </div>
+      </div>
+
+      <div id="chatBox" class="chat-card">
+        <div class="empty-state">𝓐𝓾𝓻𝓸𝓻𝓪 is ready. Type or tap the mic to ask anything!</div>
+      </div>
+
+      <div class="input-card">
+        <textarea id="question" placeholder="Ask 𝓐𝓾𝓻𝓸𝓻𝓪 anything..."></textarea>
+        <div class="controls-row">
+          <button id="micBtn" class="mic-btn" type="button" title="Speak your question" onclick="toggleMic()">🎤</button>
+          <button id="askBtn" class="ask-btn" type="button" onclick="askAI()">Ask 𝓐𝓾𝓻𝓸𝓻𝓪</button>
+        </div>
+      </div>
+
+      <div class="footer">
+        Made by <span>Shahzain Shah</span> and <span>Sami Shah</span>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const API_KEY = "AQ.Ab8RN6IIz-wU9ugtTbSlF0sUxpJWu7kFjsTIM9tfIfbRgBdN3Q";
+    const MODELS = ["gemini-3.5-flash-lite", "gemini-3.5-flash"];
+
+    let chats = [];
+    let currentChatId = null;
+    let autoSpeak = false;
+    let recognition = null;
+    let isListening = false;
+
+    // --- Theme System (4 Aesthetic Themes) ---
+    function setTheme(theme) {
+      document.body.classList.remove("emerald-theme", "sunset-theme", "ocean-theme");
+      ["violetBtn", "emeraldBtn", "sunsetBtn", "oceanBtn"].forEach(id => {
+        document.getElementById(id).classList.remove("active");
+      });
+
+      if (theme === "emerald") {
+        document.body.classList.add("emerald-theme");
+        document.getElementById("emeraldBtn").classList.add("active");
+      } else if (theme === "sunset") {
+        document.body.classList.add("sunset-theme");
+        document.getElementById("sunsetBtn").classList.add("active");
+      } else if (theme === "ocean") {
+        document.body.classList.add("ocean-theme");
+        document.getElementById("oceanBtn").classList.add("active");
+      } else {
+        document.getElementById("violetBtn").classList.add("active");
+      }
+
+      try {
+        localStorage.setItem("aurora_theme", theme);
+      } catch (_) {}
+    }
+
+    try {
+      const savedTheme = localStorage.getItem("aurora_theme");
+      if (savedTheme) setTheme(savedTheme);
+    } catch (_) {}
+
+    // --- Sidebar & Chat History ---
+    function toggleSidebar(open) {
+      const sidebar = document.getElementById("sidebar");
+      const overlay = document.getElementById("overlay");
+      if (open) {
+        sidebar.classList.add("open");
+        overlay.classList.add("show");
+      } else {
+        sidebar.classList.remove("open");
+        overlay.classList.remove("show");
+      }
+    }
+
+    function loadChats() {
+      try {
+        const raw = localStorage.getItem("aurora_chats");
+        chats = raw ? JSON.parse(raw) : [];
+      } catch (_) {
+        chats = [];
+      }
+      if (!chats.length) {
+        createNewChat(false);
+      } else {
+        currentChatId = chats[0].id;
+        renderHistory();
+        renderChat();
+      }
+    }
+
+    function saveChats() {
+      try {
+        localStorage.setItem("aurora_chats", JSON.stringify(chats));
+      } catch (_) {}
+    }
+
+    function createNewChat(closeMenu = true) {
+      const newChat = {
+        id: Date.now().toString(),
+        title: "New Chat",
+        messages: []
+      };
+      chats.unshift(newChat);
+      currentChatId = newChat.id;
+      saveChats();
+      renderHistory();
+      renderChat();
+      if (closeMenu) toggleSidebar(false);
+    }
+
+    function selectChat(id) {
+      currentChatId = id;
+      renderHistory();
+      renderChat();
+      toggleSidebar(false);
+    }
+
+    function deleteChat(e, id) {
+      e.stopPropagation();
+      chats = chats.filter(c => c.id !== id);
+      if (!chats.length) {
+        createNewChat(false);
+        return;
+      }
+      if (currentChatId === id) {
+        currentChatId = chats[0].id;
+      }
+      saveChats();
+      renderHistory();
+      renderChat();
+    }
+
+    function renderHistory() {
+      const list = document.getElementById("historyList");
+      list.innerHTML = "";
+      chats.forEach(chat => {
+        const item = document.createElement("div");
+        item.className = "history-item" + (chat.id === currentChatId ? " active" : "");
+        item.onclick = () => selectChat(chat.id);
+
+        const titleSpan = document.createElement("span");
+        titleSpan.className = "history-item-title";
+        titleSpan.textContent = chat.title;
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "del-chat-btn";
+        delBtn.type = "button";
+        delBtn.textContent = "🗑";
+        delBtn.onclick = (e) => deleteChat(e, chat.id);
+
+        item.appendChild(titleSpan);
+        item.appendChild(delBtn);
+        list.appendChild(item);
+      });
+    }
+
+    function renderChat(thinkingText = "") {
+      const chatBox = document.getElementById("chatBox");
+      const chat = chats.find(c => c.id === currentChatId);
+      chatBox.innerHTML = "";
+
+      if (!chat || (!chat.messages.length && !thinkingText)) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = "𝓐𝓾𝓻𝓸𝓻𝓪 is ready. Type or tap the mic to ask anything!";
+        chatBox.appendChild(empty);
+        return;
+      }
+
+      chat.messages.forEach(msg => {
+        const div = document.createElement("div");
+        div.className = "msg " + (msg.role === "user" ? "user" : "ai");
+
+        const header = document.createElement("div");
+        header.className = "msg-header";
+        header.textContent = msg.role === "user" ? "You" : "𝓐𝓾𝓻𝓸𝓻𝓪";
+
+        if (msg.role === "ai") {
+          const speakBtn = document.createElement("button");
+          speakBtn.className = "speak-btn";
+          speakBtn.type = "button";
+          speakBtn.textContent = "🔊 Listen";
+          speakBtn.onclick = () => speakText(msg.text);
+          header.appendChild(speakBtn);
+        }
+
+        const body = document.createElement("div");
+        body.textContent = msg.text;
+
+        div.appendChild(header);
+        div.appendChild(body);
+        chatBox.appendChild(div);
+      });
+
+      if (thinkingText) {
+        const div = document.createElement("div");
+        div.className = "msg ai";
+        div.textContent = thinkingText;
+        chatBox.appendChild(div);
+      }
+
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    // --- Voice Input (Speech-to-Text) & Output (Text-to-Speech) ---
+    function toggleAutoSpeak() {
+      autoSpeak = !autoSpeak;
+      const btn = document.getElementById("autoVoiceBtn");
+      btn.textContent = autoSpeak ? "🔊 Auto Voice: On" : "🔇 Auto Voice: Off";
+      btn.classList.toggle("active", autoSpeak);
+      if (!autoSpeak && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) {
+        alert("Voice playback is not supported in this browser.");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 1;
+      utterance.pitch = 1;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function toggleMic() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const micBtn = document.getElementById("micBtn");
+      const questionEl = document.getElementById("question");
+
+      if (!SpeechRecognition) {
+        alert("Speech recognition is not supported in this HTML runner. Open in Chrome or Safari to use the mic.");
+        return;
+      }
+
+      if (isListening && recognition) {
+        recognition.stop();
+        return;
+      }
+
+      recognition = new SpeechRecognition();
+      recognition.lang = "en-US";
+      recognition.interimResults = false;
+
+      recognition.onstart = () => {
+        isListening = true;
+        micBtn.classList.add("listening");
+        questionEl.placeholder = "Listening... speak now...";
+      };
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        questionEl.value = (questionEl.value ? questionEl.value + " " : "") + transcript;
+      };
+
+      recognition.onerror = (event) => {
+        questionEl.placeholder = "Mic error: " + event.error;
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        micBtn.classList.remove("listening");
+        questionEl.placeholder = "Ask 𝓐𝓾𝓻𝓸𝓻𝓪 anything...";
+      };
+
+      recognition.start();
+    }
+
+    // --- Ask Aurora (with Conversation Memory) ---
+    async function askAI() {
+      const questionEl = document.getElementById("question");
+      const btn = document.getElementById("askBtn");
+      const question = questionEl.value.trim();
+
+      if (!question) return;
+
+      const chat = chats.find(c => c.id === currentChatId);
+      if (!chat) return;
+
+      if (chat.messages.length === 0) {
+        chat.title = question.slice(0, 32) + (question.length > 32 ? "..." : "");
+      }
+
+      chat.messages.push({ role: "user", text: question });
+      questionEl.value = "";
+      saveChats();
+      renderHistory();
+      renderChat("𝓐𝓾𝓻𝓸𝓻𝓪 is thinking...");
+      btn.disabled = true;
+
+      // Send full chat history so Aurora remembers context
+      const apiContents = chat.messages.map(m => ({
+        role: m.role === "user" ? "user" : "model",
+        parts: [{ text: m.text }]
+      }));
+
+      for (const model of MODELS) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(API_KEY)}`;
+
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              systemInstruction: {
+                parts: [{ text: "You are Aurora (𝓐𝓾𝓻𝓸𝓻𝓪), a helpful and intelligent AI assistant created by Shahzain Shah and Sami Shah." }]
+              },
+              contents: apiContents
+            })
+          });
+
+          const data = await res.json();
+          if (!res.ok) {
+            if (res.status === 404 || res.status === 429) continue;
+            chat.messages.push({
+              role: "ai",
+              text: `API Error (${res.status}): ${data.error?.message || JSON.stringify(data)}`
+            });
+            saveChats();
+            renderChat();
+            btn.disabled = false;
+            return;
+          }
+
+          const reply = data.candidates?.[0]?.content?.parts
+            ?.map(p => p.text || "")
+            .join("")
+            .trim() || "No answer returned.";
+
+          chat.messages.push({ role: "ai", text: reply });
+          saveChats();
+          renderChat();
+
+          if (autoSpeak) speakText(reply);
+
+          btn.disabled = false;
+          return;
+        } catch (err) {
+          chat.messages.push({ role: "ai", text: `Connection error: ${err.message}` });
+          saveChats();
+          renderChat();
+        }
+      }
+
+      btn.disabled = false;
+    }
+
+    loadChats();
+  </script>
+</body>
+</html>
